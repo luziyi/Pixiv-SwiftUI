@@ -123,3 +123,26 @@ struct NovelWindowRootView: View {
         }
     }
 }
+
+/// 「开始阅读」在当前导航栈内无法导航时使用的独立阅读器窗口标识。
+#if os(macOS)
+struct NovelReaderWindowValue: Codable, Hashable {
+    let novelID: Int
+}
+
+/// macOS 独立小说阅读器窗口根视图。
+struct NovelReaderWindowRootView: View {
+    let novelID: Int
+
+    var body: some View {
+        PixivNavigationStack {
+            NovelReaderView(novelId: novelID)
+        }
+        .frame(minWidth: 600, minHeight: 500)
+    }
+}
+
+#Preview {
+    NovelReaderWindowRootView(novelID: 12345)
+}
+#endif

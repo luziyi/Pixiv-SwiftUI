@@ -20,9 +20,15 @@ struct NovelDetailView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.pixivNavigationRouter) private var navigationRouter
 
+    #if os(macOS)
+    @Environment(\.openWindow) private var openNovelReaderWindow
+    #endif
+
     @State private var showAuthView = false
     @State private var showDeleteConfirmation = false
     @State private var isBlockTriggered: Bool = false
+    /// 导航环境缺失时用于兜底展示阅读器的小说 ID。
+    @State private var fallbackReaderNovelId: Int?
 
     #if os(iOS)
     @State private var showComments = false
@@ -58,7 +64,7 @@ struct NovelDetailView: View {
                         }
                     },
                     onStartReading: {
-                        navigationRouter?.push(.novelReader(id: vm.novelData.id))
+                        openReader()
                     }
                 )
                 .frame(maxWidth: .infinity)
@@ -70,7 +76,7 @@ struct NovelDetailView: View {
                 NovelDetailCoverSection(
                     novel: vm.novelData,
                     onStartReading: {
-                        navigationRouter?.push(.novelReader(id: vm.novelData.id))
+                        openReader()
                     }
                 )
                 .padding(.horizontal)
@@ -302,6 +308,23 @@ struct NovelDetailView: View {
         .sheet(isPresented: $showAuthView) {
             AuthView(accountStore: accountStore)
         }
+        .sheet(isPresented: Binding(
+            get: { fallbackReaderNovelId != nil },
+            set: { presented in
+                if !presented { fallbackReaderNovelId = nil }
+            }
+        )) {
+            if let novelId = fallbackReaderNovelId {
+                PixivNavigationStack {
+                    NovelReaderView(novelId: novelId)
+                }
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("关闭") { fallbackReaderNovelId = nil }
+                    }
+                }
+            }
+        }
     }
 
     private func copyToClipboard(_ text: String) {
@@ -313,6 +336,23 @@ struct NovelDetailView: View {
         pasteBoard.setString(text, forType: .string)
         #endif
         toast.show(String(localized: "已复制"))
+    }
+
+    /// 打开小说阅读器。优先在当前导航栈内压入阅读器，
+    /// 当导航环境缺失时回退到独立窗口或明确提示，避免点击「开始阅读」无任何反馈。
+    private func openReader() {
+        let novelId = vm.novelData.id
+        if let navigationRouter {
+            navigationRouter.push(.novelReader(id: novelId))
+            return
+        }
+
+        Logger.novel.warning("Novel reader navigation router missing for novel \(novelId, privacy: .public)")
+        #if os(macOS)
+        openNovelReaderWindow(value: NovelReaderWindowValue(novelID: novelId))
+        #else
+        fallbackReaderNovelId = novelId
+        #endif
     }
 
     #if os(macOS)

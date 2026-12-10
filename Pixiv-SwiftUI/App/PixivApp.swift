@@ -107,6 +107,21 @@ struct PixivApp: App {
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified)
 
+        WindowGroup(id: "novel-reader", for: NovelReaderWindowValue.self) { $value in
+            if let value {
+                NovelReaderWindowRootView(novelID: value.novelID)
+                    .environment(AccountStore.shared)
+                    .environment(IllustStore.shared)
+                    .environment(UserSettingStore.shared)
+                    .environment(ThemeManager.shared)
+                    .environment(BookmarkActionService.shared)
+                    .modelContainer(DataContainer.shared.modelContainer)
+                    .withGlobalToast()
+            }
+        }
+        .windowStyle(.titleBar)
+        .windowToolbarStyle(.unified)
+
         WindowGroup(id: "settings") {
             SettingsContainerView()
                 .environment(AccountStore.shared)
