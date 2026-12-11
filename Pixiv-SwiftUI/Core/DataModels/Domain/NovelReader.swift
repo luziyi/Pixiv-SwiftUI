@@ -42,7 +42,8 @@ struct NovelReaderContent: Codable {
         caption = try container.decode(String.self, forKey: .caption)
         createDate = try container.decode(String.self, forKey: .createDate)
         xRestrict = try container.decodeIfPresent(Int.self, forKey: .xRestrict)
-        marker = try container.decodeIfPresent(String.self, forKey: .marker)
+        // 分页小说的 webview 会返回 `{"page":N}` 而非字符串；该字段仅作存储，形状不符时忽略
+        marker = (try? container.decodeIfPresent(String.self, forKey: .marker)) ?? nil
         text = try container.decode(String.self, forKey: .text)
 
         tags = try container.decodeIfPresent([String].self, forKey: .tags) ?? []
@@ -57,7 +58,7 @@ struct NovelReaderContent: Codable {
         userId = try Self.decodeIntFromStringOrInt(container: container, key: .userId)
         novelAIType = try container.decodeIfPresent(Int.self, forKey: .novelAIType)
 
-        if let rating = try container.decodeIfPresent(Rating.self, forKey: .rating) {
+        if let rating = try? container.decodeIfPresent(Rating.self, forKey: .rating) {
             totalView = rating.view
             totalBookmarks = rating.bookmark
         } else {
@@ -130,7 +131,7 @@ struct NovelReaderContent: Codable {
                 .sorted { ($0.id ?? "") < ($1.id ?? "") }
         }
 
-        return try container.decodeIfPresent([NovelUploadedImage].self, forKey: .images)
+        return (try? container.decodeIfPresent([NovelUploadedImage].self, forKey: .images)) ?? nil
     }
 
     /// webview 接口的 `illusts` 是以插画 ID 为键的字典（值为 `{id, illust, page, ...}`），
@@ -183,12 +184,12 @@ struct NovelReaderContent: Codable {
         container: KeyedDecodingContainer<CodingKeys>,
         decoder: Decoder
     ) throws -> SeriesNavigation? {
-        if let navigation = try container.decodeIfPresent(SeriesNavigation.self, forKey: .seriesNavigation) {
+        if let navigation = try? container.decodeIfPresent(SeriesNavigation.self, forKey: .seriesNavigation) {
             return navigation
         }
 
-        let fallbackContainer = try decoder.container(keyedBy: FallbackCodingKeys.self)
-        return try fallbackContainer.decodeIfPresent(SeriesNavigation.self, forKey: .seriesNavigation)
+        let fallbackContainer = try? decoder.container(keyedBy: FallbackCodingKeys.self)
+        return fallbackContainer.flatMap { try? $0.decodeIfPresent(SeriesNavigation.self, forKey: .seriesNavigation) } ?? nil
     }
 }
 
@@ -232,7 +233,8 @@ struct NovelReaderInfo: Codable {
         caption = try container.decode(String.self, forKey: .caption)
         createDate = try container.decode(String.self, forKey: .createDate)
         xRestrict = try container.decodeIfPresent(Int.self, forKey: .xRestrict)
-        marker = try container.decodeIfPresent(String.self, forKey: .marker)
+        // 分页小说的 webview 会返回 `{"page":N}` 而非字符串；该字段仅作存储，形状不符时忽略
+        marker = (try? container.decodeIfPresent(String.self, forKey: .marker)) ?? nil
 
         tags = try container.decodeIfPresent([String].self, forKey: .tags) ?? []
         seriesIsWatched = try container.decodeIfPresent(Bool.self, forKey: .seriesIsWatched)
@@ -243,7 +245,7 @@ struct NovelReaderInfo: Codable {
         userId = try Self.decodeIntFromStringOrInt(container: container, key: .userId)
         novelAIType = try container.decodeIfPresent(Int.self, forKey: .novelAIType)
 
-        if let rating = try container.decodeIfPresent(Rating.self, forKey: .rating) {
+        if let rating = try? container.decodeIfPresent(Rating.self, forKey: .rating) {
             totalView = rating.view
             totalBookmarks = rating.bookmark
         } else {
@@ -403,7 +405,7 @@ struct PrevNextNovel: Codable {
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        title = try container.decode(String.self, forKey: .title)
+        title = try container.decodeIfPresent(String.self, forKey: .title) ?? ""
         if let intValue = try? container.decodeIfPresent(Int.self, forKey: .order) {
             order = intValue
         } else if let stringValue = try? container.decodeIfPresent(String.self, forKey: .order) {
