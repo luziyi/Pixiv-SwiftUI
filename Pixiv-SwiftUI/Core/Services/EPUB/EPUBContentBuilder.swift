@@ -187,7 +187,7 @@ struct EPUBContentBuilder {
     static func downloadImages(from content: NovelReaderContent) async throws -> [EPUBImage] {
         var images: [EPUBImage] = []
 
-        let illustDict = Dictionary(uniqueKeysWithValues: (content.illusts ?? []).map { ($0.illust.id, $0) })
+        let illustDict = Dictionary(content.illusts?.map { ($0.illust.id, $0) } ?? [], uniquingKeysWith: { first, _ in first })
 
         let spans = NovelTextParser.shared.parse(content.text, illusts: content.illusts, images: content.images)
 

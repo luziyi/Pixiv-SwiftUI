@@ -48,7 +48,7 @@ struct NovelReaderContent: Codable {
         tags = try container.decodeIfPresent([String].self, forKey: .tags) ?? []
         seriesIsWatched = try container.decodeIfPresent(Bool.self, forKey: .seriesIsWatched)
         isBookmarked = try container.decodeIfPresent(Bool.self, forKey: .isBookmarked)
-        illusts = try container.decodeIfPresent([NovelIllustData].self, forKey: .illusts)
+        illusts = Self.decodeEmbeddedIllusts(container: container)
         images = try Self.decodeUploadedImages(container: container)
         seriesNavigation = try Self.decodeSeriesNavigation(container: container, decoder: decoder)
 
@@ -131,6 +131,52 @@ struct NovelReaderContent: Codable {
         }
 
         return try container.decodeIfPresent([NovelUploadedImage].self, forKey: .images)
+    }
+
+    /// webview 接口的 `illusts` 是以插画 ID 为键的字典（值为 `{id, illust, page, ...}`），
+    /// AppAPI 历史格式则是 `[{illust: ...}]` 数组。两种都要能解；
+    /// 任何形状不匹配一律降级为 nil——内嵌插画解析失败不应让整篇正文报错。
+    static func decodeEmbeddedIllusts(container: KeyedDecodingContainer<CodingKeys>) -> [NovelIllustData]? {
+        guard container.contains(.illusts) else {
+            return nil
+        }
+
+        if let array = try? container.decodeIfPresent([NovelIllustData].self, forKey: .illusts) {
+            return array
+        }
+
+        if let dict = try? container.decodeIfPresent([String: NovelIllustEntryPayload].self, forKey: .illusts) {
+            return dict
+                .map { key, entry in
+                    let resolvedId = entry.id ?? Int(key) ?? 0
+                    let illust = entry.illust.id == 0 ? entry.illust.withId(resolvedId) : entry.illust
+                    return NovelIllustData(illust: illust)
+                }
+                .sorted { $0.illust.id < $1.illust.id }
+        }
+
+        return nil
+    }
+
+    private struct NovelIllustEntryPayload: Decodable {
+        let id: Int?
+        let illust: IllustMini
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            if let intValue = try? container.decode(Int.self, forKey: .id) {
+                id = intValue
+            } else if let stringValue = try? container.decode(String.self, forKey: .id) {
+                id = Int(stringValue)
+            } else {
+                id = nil
+            }
+            illust = (try? container.decode(IllustMini.self, forKey: .illust)) ?? IllustMini(id: 0, title: "", type: "illust", imageUrls: ImageUrlsDTO(squareMedium: "", medium: "", large: ""))
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case id, illust
+        }
     }
 
     static func decodeSeriesNavigation(
@@ -250,6 +296,10 @@ struct NovelReaderInfo: Codable {
 
 struct NovelIllustData: Codable {
     let illust: IllustMini
+
+    init(illust: IllustMini) {
+        self.illust = illust
+    }
 }
 
 private struct NovelUploadedImagePayload: Codable {
@@ -383,6 +433,72 @@ struct IllustMini: Codable {
         case title
         case type
         case imageUrls = "image_urls"
+        case images
+    }
+
+    init(id: Int, title: String, type: String, imageUrls: ImageUrlsDTO) {
+        self.id = id
+        self.title = title
+        self.type = type
+        self.imageUrls = imageUrls
+    }
+
+    func withId(_ newId: Int) -> IllustMini {
+        IllustMini(id: newId, title: title, type: type, imageUrls: imageUrls)
+    }
+
+    /// AppAPI 格式：`{id, title, type, image_urls:{square_medium, medium, large}}`；
+    /// webview 内嵌插画格式没有 `id`/`type`，URL 字段在 `images` 下且只有部分键。
+    /// 两种都要能吃下，缺失字段给安全默认值。
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        if let intValue = try? container.decode(Int.self, forKey: .id) {
+            id = intValue
+        } else if let stringValue = try? container.decode(String.self, forKey: .id) {
+            id = Int(stringValue) ?? 0
+        } else {
+            id = 0
+        }
+        title = try container.decodeIfPresent(String.self, forKey: .title) ?? ""
+        type = try container.decodeIfPresent(String.self, forKey: .type) ?? "illust"
+
+        if let urls = try? container.decode(ImageUrlsDTO.self, forKey: .imageUrls) {
+            imageUrls = urls
+        } else if let webUrls = try? container.decode(WebviewImageUrls.self, forKey: .images) {
+            let medium = webUrls.medium ?? webUrls.small ?? webUrls.original ?? ""
+            imageUrls = ImageUrlsDTO(
+                squareMedium: webUrls.squareMedium ?? webUrls.small ?? medium,
+                medium: medium,
+                large: webUrls.large ?? webUrls.original ?? medium
+            )
+        } else {
+            imageUrls = ImageUrlsDTO(squareMedium: "", medium: "", large: "")
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(title, forKey: .title)
+        try container.encode(type, forKey: .type)
+        try container.encode(imageUrls, forKey: .imageUrls)
+    }
+
+    /// webview 内嵌插画的图片 URL（medium/original/small，且可能缺项）
+    private struct WebviewImageUrls: Decodable {
+        let squareMedium: String?
+        let medium: String?
+        let large: String?
+        let original: String?
+        let small: String?
+
+        enum CodingKeys: String, CodingKey {
+            case squareMedium = "square_medium"
+            case medium
+            case large
+            case original
+            case small
+        }
     }
 }
 
