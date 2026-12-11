@@ -22,7 +22,7 @@ struct AboutSettingsView: View {
                 .frame(width: iconSize, height: iconSize)
                 .padding(.top, topPadding)
 
-            Text("Pixiv-SwiftUI")
+            Text("PurePixiv")
                 .font(.title2)
                 .fontWeight(.semibold)
                 .padding(.bottom, bottomPadding)

@@ -133,6 +133,72 @@
         }
       }
     },
+    "PurePixiv" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PurePixiv"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PurePixiv"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PurePixiv"
+          }
+        }
+      }
+    },
+    "PurePixiv 图标导出工具" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PurePixiv Icon Export Tool"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PurePixivアイコン書き出しツール"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PurePixiv 圖示匯出工具"
+          }
+        }
+      }
+    },
+    "关于 PurePixiv" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About PurePixiv"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PurePixivについて"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於 PurePixiv"
+          }
+        }
+      }
+    },
     "#" : {
       "localizations" : {
         "en" : {
@@ -1615,79 +1681,9 @@
     "Pixiv 连通正常 (%lld ms)" : {
 
     },
-    "Pixiv-SwiftUI" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixiv-SwiftUI"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixiv-SwiftUI"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixiv-SwiftUI"
-          }
-        }
-      }
-    },
-    "Pixiv-SwiftUI 图标导出工具" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixiv-SwiftUI Icon Export Tool"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixiv-SwiftUIアイコン書き出しツール"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixiv-SwiftUI 图标导出工具"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixiv-SwiftUI 圖示匯出工具"
-          }
-        }
-      }
-    },
-    "Pixiv-SwiftUI 帮助" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixiv-SwiftUI Help"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixiv-SwiftUIヘルプ"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixiv-SwiftUI 說明"
-          }
-        }
-      }
-    },
+    
+    
+    
     "PREMIUM" : {
       "localizations" : {
         "en" : {
@@ -3930,28 +3926,7 @@
         }
       }
     },
-    "关于 Pixiv-SwiftUI" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About Pixiv-SwiftUI"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixiv-SwiftUIについて"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "關於 Pixiv-SwiftUI"
-          }
-        }
-      }
-    },
+    
     "关注" : {
       "localizations" : {
         "en" : {

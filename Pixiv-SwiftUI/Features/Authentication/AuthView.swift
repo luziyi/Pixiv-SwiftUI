@@ -49,7 +49,7 @@ struct AuthView: View {
                             .foregroundStyle(themeManager.currentColor)
                             .accessibilityHidden(true)
 
-                        Text("Pixiv-SwiftUI")
+                        Text("PurePixiv")
                             .font(.largeTitle.weight(.bold))
 
                         Text("登录后可使用收藏、关注和动态等功能")

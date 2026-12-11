@@ -53,7 +53,8 @@ PROJECT_NAME="Pixiv-SwiftUI"
 SCHEME_NAME="Pixiv-SwiftUI"
 CONFIG="Release"
 BUILD_DIR="build"
-DMG_NAME="Pixiv-SwiftUI"
+APP_NAME="PurePixiv"
+DMG_NAME="PurePixiv"
 ARCHS=("arm64" "x86_64")
 if [[ -n "$ARCH_FILTER" ]]; then
     case "$ARCH_FILTER" in
@@ -135,14 +136,14 @@ for ARCH in "${ARCHS[@]}"; do
 
     mkdir -p "${BUILD_DIR}/dmg_root_${ARCH}"
 
-    APP_PATH=$(find "$ARCH_DERIVED_DATA_PATH" -name "${PROJECT_NAME}.app" -type d -path "*/Build/Products/${CONFIG}/*" | head -n 1)
+    APP_PATH=$(find "$ARCH_DERIVED_DATA_PATH" -name "${APP_NAME}.app" -type d -path "*/Build/Products/${CONFIG}/*" | head -n 1)
 
     if [ -z "$APP_PATH" ]; then
         echo "错误：找不到 ${ARCH} 架构的构建产物"
         exit 1
     fi
 
-    APP_BINARY="${APP_PATH}/Contents/MacOS/${PROJECT_NAME}"
+    APP_BINARY="${APP_PATH}/Contents/MacOS/${APP_NAME}"
     if [ ! -f "$APP_BINARY" ]; then
         echo "错误：找不到可执行文件: $APP_BINARY"
         exit 1
@@ -165,7 +166,7 @@ for ARCH in "${ARCHS[@]}"; do
 
     echo "正在生成 DMG 文件..."
     diskutil image create from \
-                    --volumeName "${PROJECT_NAME} (${ARCH}) Installer" \
+                    --volumeName "${DMG_NAME} (${ARCH}) Installer" \
                     --format UDZO \
                     "${BUILD_DIR}/dmg_root_${ARCH}" \
                     "${BUILD_DIR}/${DMG_NAME}-${ARCH}.dmg"
